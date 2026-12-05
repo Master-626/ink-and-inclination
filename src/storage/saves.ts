@@ -1,4 +1,5 @@
 import { retargetBranch } from "../engine/initial";
+import { normalizeLocale } from "../locale";
 import { BEAT_IDS, CHARACTER_IDS, FACT_KEYS, type GameState } from "../engine/types";
 
 export const LIBRARY_KEY = "ink-inclination:library";
@@ -54,7 +55,12 @@ export function isGameState(value: unknown): value is GameState {
   for (const id of BEAT_IDS) {
     if (!state.beats[id] || typeof state.beats[id].outcome !== "string") return false;
   }
-  return state.story_language === "en" || state.story_language === "zh-CN";
+  return normalizeLocale(state.story_language) !== null;
+}
+
+export function normalizeLoadedState(state: GameState): GameState {
+  const story = normalizeLocale(state.story_language) ?? "en";
+  return story === state.story_language ? state : { ...state, story_language: story };
 }
 
 export function parseImport(text: string): { ok: true; state: GameState } | { ok: false; error: string } {
@@ -67,7 +73,7 @@ export function parseImport(text: string): { ok: true; state: GameState } | { ok
   const cleaned = stripSecrets(raw) as Record<string, unknown> | unknown[] | null;
   const candidate = pickState(cleaned);
   if (!candidate || !isGameState(candidate)) return { ok: false, error: "shape" };
-  return { ok: true, state: retargetBranch(candidate) };
+  return { ok: true, state: retargetBranch(normalizeLoadedState(candidate)) };
 }
 
 function pickState(value: unknown): unknown {

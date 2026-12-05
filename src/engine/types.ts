@@ -1,3 +1,5 @@
+import type { Locale } from "../locale";
+
 export const CHARACTER_IDS = [
   "darcy",
   "jane",
@@ -198,7 +200,7 @@ export interface MemoryDigest {
   unresolved_thread_ids: string[];
 }
 
-export type StoryLanguage = "en" | "zh-CN";
+export type StoryLanguage = Locale;
 export type PlayMode = "preview" | "live";
 
 export interface GameState {

@@ -1,3 +1,4 @@
+import { L, pick } from "../locale";
 import { CHAPTERS } from "../story/chapters";
 import { CHARACTER_IDS, type CharacterId, type GameState, type PlayMode, type StoryLanguage } from "./types";
 
@@ -76,7 +77,13 @@ export function createGame(storyLanguage: StoryLanguage, mode: PlayMode): GameSt
       {
         id: "thread_assembly",
         status: "open",
-        text: "The Meryton assembly is still ahead of you.",
+        text: pick(L(
+          "The Meryton assembly is still ahead of you.",
+          "麦里屯的舞会还在前面。",
+          "麥里屯的舞會還在前面。",
+          "メリトンの集会は、まだこれからです。",
+          "La asamblea de Meryton todavía está por delante.",
+        ), storyLanguage),
         known_to: ["elizabeth", "jane", "mrs_bennet"],
         due_beat: "assembly_meeting",
       },

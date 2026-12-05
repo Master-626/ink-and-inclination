@@ -1,4 +1,6 @@
+import type { Locale } from "../locale";
 import type { UiLang } from "../storage/settings";
+import { es, ja, zhHant } from "./extra";
 
 const en = {
   skip: "Skip to the story",
@@ -119,6 +121,7 @@ const en = {
   numbers: "Numbers",
   on: "On",
   off: "Off",
+  custom: "Custom",
 } as const;
 
 export type MessageKey = keyof typeof en;
@@ -242,10 +245,19 @@ const zh: Record<MessageKey, string> = {
   numbers: "数字",
   on: "开",
   off: "关",
+  custom: "自定义",
+};
+
+export const UI_MESSAGES: Record<Locale, Record<MessageKey, string>> = {
+  en,
+  "zh-Hans": zh,
+  "zh-Hant": zhHant,
+  ja,
+  es,
 };
 
 export function t(lang: UiLang, key: MessageKey, vars?: Record<string, string | number>): string {
-  let text: string = lang === "zh" ? zh[key] : en[key];
+  let text: string = UI_MESSAGES[lang][key];
   if (vars) {
     for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
   }

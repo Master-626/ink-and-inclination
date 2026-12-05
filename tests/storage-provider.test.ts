@@ -6,7 +6,7 @@ import { parseImport, secretMatches, stripSecrets } from "../src/storage/saves";
 
 describe("saves", () => {
   it("strips provider settings from an imported file", () => {
-    const state = createGame("zh-CN", "live");
+    const state = createGame("zh-Hans", "live");
     state.history.push({
       turn: 1,
       player_action: "I look at Jane",

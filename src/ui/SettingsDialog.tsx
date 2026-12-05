@@ -59,7 +59,7 @@ export function SettingsDialog(props: {
       <div className="preset-grid" role="radiogroup" aria-label={t(lang, "provider")}>
         {PRESET_IDS.map((id) => (
           <button key={id} type="button" className="ghost" role="radio" aria-checked={form.preset === id} onClick={() => choosePreset(id)}>
-            {id === "openai" ? "OpenAI" : id === "deepseek" ? "DeepSeek" : id === "openrouter" ? "OpenRouter" : id === "gemini" ? "Gemini" : lang === "zh" ? "自定义" : "Custom"}
+            {id === "openai" ? "OpenAI" : id === "deepseek" ? "DeepSeek" : id === "openrouter" ? "OpenRouter" : id === "gemini" ? "Gemini" : t(lang, "custom")}
           </button>
         ))}
       </div>

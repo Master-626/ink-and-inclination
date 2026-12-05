@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import { createGame } from "./engine/initial";
 import { CHAPTER_BY_ID } from "./story/chapters";
 import { t } from "./i18n";
-import { deleteLocalData, emptyLibrary, loadLibrary, makeSave, writeLibrary, type Library, type SaveFile } from "./storage/saves";
+import { APP_TITLES } from "./locale";
+import { deleteLocalData, emptyLibrary, loadLibrary, makeSave, normalizeLoadedState, writeLibrary, type Library, type SaveFile } from "./storage/saves";
 import { defaultSettings, loadSettings, readSecret, saveSettings, type UiSettings } from "./storage/settings";
 import { EndingView } from "./ui/EndingView";
 import { PlayView } from "./ui/PlayView";
@@ -36,9 +37,9 @@ export function App() {
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
-    document.documentElement.lang = settings.uiLang === "zh" ? "zh-CN" : "en";
+    document.documentElement.lang = settings.uiLang;
     document.documentElement.dataset.theme = settings.theme;
-    document.title = settings.uiLang === "zh" ? "墨迹与心意" : "Ink & Inclination";
+    document.title = APP_TITLES[settings.uiLang];
     saveSettings(settings);
   }, [settings]);
 
@@ -52,7 +53,7 @@ export function App() {
     if (session) return;
     if (route !== "play" && route !== "preview" && route !== "ending") return;
     if (library.autosave) {
-      setSession({ state: library.autosave.state, undo: library.autosave.undo });
+      setSession({ state: normalizeLoadedState(library.autosave.state), undo: library.autosave.undo });
       return;
     }
     if (window.location.hash !== "#/" && window.location.hash !== "") window.location.hash = "#/";
@@ -133,6 +134,7 @@ export function App() {
           onCloseJournal={() => setJournalOpen(false)}
           onEnding={() => go("ending")}
           onNotice={setNotice}
+          onUiLanguage={(language) => setSettings({ ...settings, uiLang: language })}
           onStoryLanguage={(language) => {
             setSettings({ ...settings, storyLang: language });
             onSession({ ...session, state: { ...session.state, story_language: language } });

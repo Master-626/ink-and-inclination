@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { downloadCanvas, paintEndingCard } from "../export/card";
 import { ENDING_SUMMARIES, ENDING_TITLES, evidenceLines, familyOutcomes } from "../engine/endings";
+import { pick } from "../locale";
 import { t } from "../i18n";
 import type { UiSettings } from "../storage/settings";
 import type { GameState } from "../engine/types";
@@ -15,11 +16,11 @@ export function EndingView(props: {
   const lang = props.settings.uiLang;
   const ending = props.state.ending_id;
   if (!ending) return null;
-  const ui = lang === "zh" ? "zh" : "en";
-  const title = ENDING_TITLES[ending][ui];
-  const summary = ENDING_SUMMARIES[ending][ui];
-  const lines = evidenceLines(props.state, ui);
-  const family = familyOutcomes(props.state, ui);
+  const story = props.state.story_language;
+  const title = pick(ENDING_TITLES[ending], story);
+  const summary = pick(ENDING_SUMMARIES[ending], story);
+  const lines = evidenceLines(props.state, story);
+  const family = familyOutcomes(props.state, story);
 
   return (
     <main className="ending-main" data-testid="ending-screen">

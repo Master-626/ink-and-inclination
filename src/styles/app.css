@@ -93,7 +93,7 @@ legend { font-size: 13px; color: var(--muted); padding: 0; }
   color: var(--accent);
 }
 
-.top-actions, .lang-row, .cta, .chip-row, .row-actions, .preset-grid {
+.top-actions, .lang-row, .cta, .chip-row, .row-actions, .preset-grid, .lang-picker {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
@@ -364,6 +364,34 @@ input[type="text"], input[type="password"], input[type="url"], select {
 .preset-grid button { flex: 1 1 140px; }
 
 .stack { display: grid; gap: 12px; }
+
+.lang-picker { position: relative; display: grid; gap: 4px; min-width: 9.5rem; }
+.lang-picker-label { font-size: 13px; color: var(--muted); }
+.lang-menu {
+  position: absolute;
+  z-index: 6;
+  top: calc(100% + 4px);
+  left: 0;
+  min-width: 11rem;
+  margin: 0;
+  padding: 6px;
+  list-style: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+.lang-menu button {
+  width: 100%;
+  text-align: left;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+}
+.lang-menu button[aria-selected="true"] { background: color-mix(in srgb, var(--action) 14%, transparent); }
+.art-slot, .scene-art, .art-frame, .portrait { margin: 0; }
+.scene-art img, .art-frame img { width: 100%; height: auto; display: block; }
+.portrait img { width: 48px; height: 48px; object-fit: cover; border-radius: 50%; }
 
 .sr-only {
   position: absolute;

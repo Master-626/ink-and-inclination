@@ -2,6 +2,9 @@ import { divergenceLines } from "../engine/endings";
 import { meterBand, RAPPORT_LABELS, TRUST_LABELS } from "../engine/labels";
 import { CHARACTER_IDS, type CharacterId } from "../engine/types";
 import { CHARACTER_NAMES } from "../story/characters";
+import { PORTRAIT_SLOTS } from "../story/art";
+import { pick } from "../locale";
+import { ArtSlotView } from "./ArtSlot";
 import { t } from "../i18n";
 import type { UiSettings } from "../storage/settings";
 import type { GameState } from "../engine/types";
@@ -9,8 +12,7 @@ import type { GameState } from "../engine/types";
 export function Journal(props: { state: GameState; settings: UiSettings }) {
   const { state, settings } = props;
   const lang = settings.uiLang;
-  const storyZh = state.story_language === "zh-CN";
-  const name = (id: CharacterId) => (storyZh || lang === "zh" ? CHARACTER_NAMES[id].zh : CHARACTER_NAMES[id].en);
+  const name = (id: CharacterId) => pick(CHARACTER_NAMES[id], state.story_language);
   const acquainted = new Set(state.acquainted);
   const known = CHARACTER_IDS.filter((id) => acquainted.has(id));
   const unknown = CHARACTER_IDS.filter((id) => !acquainted.has(id));
@@ -60,12 +62,13 @@ export function Journal(props: { state: GameState; settings: UiSettings }) {
 
 function Meter(props: { id: CharacterId; label: string; state: GameState; settings: UiSettings }) {
   const rel = props.state.relationships[props.id];
-  const lang = props.settings.uiLang === "zh" ? "zh" : "en";
+  const lang = props.settings.uiLang;
   const rapport = RAPPORT_LABELS[lang][meterBand(rel.rapport)];
   const trust = TRUST_LABELS[lang][meterBand(rel.trust)];
   const fresh = rel.last_change_revision === props.state.revision && rel.last_change;
   return (
     <article className="meter">
+      <ArtSlotView slot={PORTRAIT_SLOTS[props.id]} alt={props.label} className="portrait" />
       <p className="meter-name">{props.label}</p>
       <p className="meter-labels">
         {props.settings.showNumbers

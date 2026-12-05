@@ -22,7 +22,7 @@ You type Elizabeth's words or actions. The model narrates in a restrained, obser
 
 A standard path follows ten chapters of the 1813 social occasions, from the Meryton assembly to a choice of future. Accepting Mr Collins, questioning Mr Wickham, declining Pemberley, or keeping Lydia at home are allowed to stick. There are five endings, and Jane, Lydia, Charlotte, and the household are not forced to share one outcome.
 
-The interface language and the story language are separate. Either may be English or Chinese.
+The interface language and the story language are separate. Each may be English, Simplified Chinese, Traditional Chinese, Japanese, or Spanish. On a first visit the app follows the browser language, and it remembers a later choice.
 
 ## How to get a key
 
@@ -125,3 +125,27 @@ npm run build
 ```
 
 构建结果在 `dist/`，资源路径已经带上 `/ink-and-inclination/`，可放到 GitHub Pages 的项目站点。许可协议为 [MIT](LICENSE)。本项目在制作过程中使用了 AI 辅助。脚本预览是为本应用写的；现场文字来自你连接的模型。
+
+## 繁體中文
+
+**墨跡與心意**是免費、開源、純靜態的互動小說。你扮演伊麗莎白·班內特，用自己的話行動或說話。故事依據簡·奧斯汀 1813 年的英文小說。續寫不是原著，也不是現成譯本。
+
+**[線上演示](https://master-626.github.io/ink-and-inclination/)** · **[倉庫](https://github.com/Master-626/ink-and-inclination)**
+
+介面語言與故事語言分開，可選英文、簡體中文、繁體中文、日文或西班牙文。第一次開啟時會依瀏覽器語言選擇，之後會記住。金鑰只留在這只瀏覽器裡。
+
+## 日本語
+
+**インクと心意**は、無料でオープンソースの静的なインタラクティブ小説です。あなたはエリザベス・ベネットです。物語はジェイン・オースティンの1813年の英語小説に基づき、続きは原文でも既存の翻訳でもありません。
+
+**[デモ](https://master-626.github.io/ink-and-inclination/)** · **[リポジトリ](https://github.com/Master-626/ink-and-inclination)**
+
+画面の言語と物語の言語は別です。英語、簡体字、繁体字、日本語、スペイン語から選べます。最初の訪問ではブラウザの言語を使い、その後の選択は覚えています。鍵はこのブラウザだけに残ります。
+
+## Español
+
+**Ink & Inclination** es una novela interactiva gratuita, de código abierto y estática. Usted es Elizabeth Bennet. Se basa en la novela inglesa de 1813 de Jane Austen. Las continuaciones no son el texto de Austen ni una traducción ya publicada.
+
+**[Demostración](https://master-626.github.io/ink-and-inclination/)** · **[Repositorio](https://github.com/Master-626/ink-and-inclination)**
+
+El idioma de la interfaz y el de la historia son distintos: inglés, chino simplificado, chino tradicional, japonés o español. La primera visita sigue el idioma del navegador, y después recuerda la elección. La clave se queda en este navegador.

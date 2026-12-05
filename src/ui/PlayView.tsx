@@ -5,7 +5,11 @@ import { commitMemory, summaryWindow, validateMemory } from "../engine/memory";
 import { applyTurn } from "../engine/reducer";
 import { retargetBranch } from "../engine/initial";
 import { CHAPTER_BY_ID, LOCATIONS, PROLOGUE } from "../story/chapters";
+import { SCENE_SLOTS } from "../story/art";
 import { OPENING_SUGGESTIONS, demoResponse } from "../story/demo";
+import { isCjk, pick, type Locale } from "../locale";
+import { ArtSlotView } from "./ArtSlot";
+import { LanguagePicker } from "./LanguagePicker";
 import { MEMORY_SYSTEM_PROMPT, STORY_SYSTEM_PROMPT, buildMemoryPrompt, buildTurnPrompt } from "../story/prompts";
 import { t } from "../i18n";
 import { ProviderRequestError, streamChat } from "../providers/client";
@@ -26,7 +30,8 @@ export function PlayView(props: {
   onCloseJournal: () => void;
   onEnding: () => void;
   onNotice: (text: string) => void;
-  onStoryLanguage: (language: "en" | "zh-CN") => void;
+  onUiLanguage: (language: Locale) => void;
+  onStoryLanguage: (language: Locale) => void;
 }) {
   const { state } = props.session;
   const lang = props.settings.uiLang;
@@ -40,9 +45,10 @@ export function PlayView(props: {
   const tokenRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const chapter = CHAPTER_BY_ID[state.chapter_id];
-  const storyZh = state.story_language === "zh-CN";
-  const title = chapter ? (storyZh ? chapter.title.zh : chapter.title.en) : state.chapter_id;
-  const place = LOCATIONS[state.location_id]?.[storyZh ? "zh" : "en"] ?? state.location_id;
+  const storyLang = state.story_language;
+  const title = chapter ? pick(chapter.title, storyLang) : state.chapter_id;
+  const place = LOCATIONS[state.location_id] ? pick(LOCATIONS[state.location_id], storyLang) : state.location_id;
+  const prose = isCjk(storyLang) ? "prose zh" : "prose";
   const previewDone = state.mode === "preview" && state.turn >= 3;
   const chips = state.pending_suggestions.length
     ? state.pending_suggestions
@@ -212,9 +218,8 @@ export function PlayView(props: {
           <p className="hint" style={{ margin: 0 }}>{place}</p>
         </div>
         <div className="top-actions">
-          <button type="button" className="ghost" aria-pressed={props.settings.storyLang === "zh-CN"} onClick={() => props.onStoryLanguage(props.settings.storyLang === "en" ? "zh-CN" : "en")}>
-            {props.settings.storyLang === "en" ? "EN" : "中文"}
-          </button>
+          <LanguagePicker label={t(lang, "interfaceLabel")} value={lang} testId="play-ui-lang" onChange={props.onUiLanguage} />
+          <LanguagePicker label={t(lang, "storyLabel")} value={storyLang} testId="play-story-lang" onChange={props.onStoryLanguage} />
           <button type="button" className="ghost" onClick={undo}>{t(lang, "undo")}</button>
           <button type="button" className="ghost" onClick={props.onToggleJournal}>{t(lang, "journal")}</button>
           <button type="button" className="ghost" onClick={props.onOpenSaves}>{t(lang, "saves")}</button>
@@ -226,7 +231,7 @@ export function PlayView(props: {
           <ol>
             {Object.values(CHAPTER_BY_ID).map((item) => (
               <li key={item.id} aria-current={item.id === state.chapter_id ? "step" : undefined}>
-                <strong>{item.number}. {storyZh ? item.title.zh : item.title.en}</strong>
+                <strong>{item.number}. {pick(item.title, storyLang)}</strong>
                 <small>{item.source}</small>
               </li>
             ))}
@@ -235,10 +240,11 @@ export function PlayView(props: {
         <section className="reader">
           <div className="reader-scroll" ref={scroller}>
             {state.mode === "preview" ? <p className="banner">{t(lang, "previewBanner")}</p> : null}
-            {chapter ? <p className="hint">{t(lang, "concern")}: {storyZh ? chapter.concern.zh : chapter.concern.en}</p> : null}
+            {chapter ? <p className="hint">{t(lang, "concern")}: {pick(chapter.concern, storyLang)}</p> : null}
+            <ArtSlotView slot={SCENE_SLOTS[state.location_id] ?? SCENE_SLOTS.longbourn} alt={place} className="scene-art" />
             {showPrologue ? (
-              <article className={storyZh ? "prose zh dropcap" : "prose dropcap"} data-testid="prologue">
-                {(storyZh ? PROLOGUE.zh : PROLOGUE.en).split(/\n\n/).map((paragraph) => <p key={paragraph.slice(0, 20)}>{paragraph}</p>)}
+              <article className={isCjk(storyLang) ? "prose zh" : "prose dropcap"} data-testid="prologue">
+                {pick(PROLOGUE, storyLang).split(/\n\n/).map((paragraph) => <p key={paragraph.slice(0, 20)}>{paragraph}</p>)}
               </article>
             ) : null}
             {state.history.map((turn, index) => {
@@ -247,17 +253,17 @@ export function PlayView(props: {
               const chapterTitle = CHAPTER_BY_ID[turn.chapter_id];
               return (
                 <article key={`${turn.turn}-${index}`} className="turn" data-testid="turn">
-                  {heading && chapterTitle ? <h2>{storyZh ? chapterTitle.title.zh : chapterTitle.title.en}</h2> : null}
+                  {heading && chapterTitle ? <h2>{pick(chapterTitle.title, storyLang)}</h2> : null}
                   {index > 0 ? <p className="fleuron" aria-hidden="true">❦</p> : null}
                   <p className="action"><span className="you">{t(lang, "you")}</span>{turn.player_action}</p>
-                  <div className={storyZh ? "prose zh" : "prose"} data-testid="turn-narration">
+                  <div className={prose} data-testid="turn-narration">
                     {turn.narration.split(/\n\n+/).map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}
                   </div>
                 </article>
               );
             })}
             {busy ? (
-              <article className={storyZh ? "prose zh" : "prose"} aria-live="polite">
+              <article className={prose} aria-live="polite">
                 {liveNarration ? liveNarration.split(/\n\n+/).map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>) : <p>{t(lang, "writing")}</p>}
               </article>
             ) : null}

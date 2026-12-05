@@ -1,7 +1,8 @@
+import { detectLocale, normalizeLocale, type Locale } from "../locale";
 import { PRESETS, type PresetId } from "../providers/request";
 import { SECRET_KEY, SETTINGS_KEY } from "./saves";
 
-export type UiLang = "en" | "zh";
+export type UiLang = Locale;
 export type ThemeName = "day" | "night";
 
 export interface UiSettings {
@@ -9,7 +10,7 @@ export interface UiSettings {
   endpoint: string;
   model: string;
   uiLang: UiLang;
-  storyLang: "en" | "zh-CN";
+  storyLang: Locale;
   theme: ThemeName;
   showNumbers: boolean;
   dialoguePolish: boolean;
@@ -35,25 +36,26 @@ export function defaultSettings(): UiSettings {
   };
 }
 
-export function loadSettings(): UiSettings {
+export function loadSettings(language?: string): UiSettings {
   const fallback = defaultSettings();
+  const detected = detectLocale(language ?? (typeof navigator === "undefined" ? "en" : navigator.language));
   try {
     const raw = localStorage.getItem(SETTINGS_KEY);
-    if (!raw) return fallback;
+    if (!raw) return { ...fallback, uiLang: detected, storyLang: detected };
     const parsed = JSON.parse(raw) as Partial<UiSettings>;
     const preset = isPreset(parsed.preset) ? parsed.preset : fallback.preset;
     return {
       preset,
       endpoint: typeof parsed.endpoint === "string" && parsed.endpoint ? parsed.endpoint : PRESETS[preset].endpoint,
       model: typeof parsed.model === "string" ? parsed.model : PRESETS[preset].model,
-      uiLang: parsed.uiLang === "zh" ? "zh" : "en",
-      storyLang: parsed.storyLang === "zh-CN" ? "zh-CN" : "en",
+      uiLang: normalizeLocale(parsed.uiLang) ?? detected,
+      storyLang: normalizeLocale(parsed.storyLang) ?? detected,
       theme: parsed.theme === "night" ? "night" : "day",
       showNumbers: Boolean(parsed.showNumbers),
       dialoguePolish: Boolean(parsed.dialoguePolish),
     };
   } catch {
-    return fallback;
+    return { ...fallback, uiLang: detected, storyLang: detected };
   }
 }
 
