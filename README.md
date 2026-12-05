@@ -4,7 +4,7 @@
 
 Become Elizabeth Bennet, speak your own mind, and let every conversation change the story.
 
-**[Play the demo](https://master-626.github.io/ink-and-inclination/)**
+**[Play the demo](https://master-626.github.io/ink-and-inclination/)** · **[Source](https://github.com/Master-626/ink-and-inclination)**
 
 Free, open-source software. Bring your own AI API key; your provider may charge for usage. A scripted opening works with no key and no account.
 
@@ -73,7 +73,7 @@ python3 -m http.server 4173 --directory /tmp/pages
 
 Then open `http://127.0.0.1:4173/ink-and-inclination/`.
 
-GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, ESLint, tests, and production build. Tests mock the model. No API key is required, and none is stored in the repository.
+GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, ESLint, tests, and production build on every push and pull request. It uses only public npm packages. Tests mock the model. The workflow needs no secrets, and no API key is stored in the repository.
 
 ## License
 
@@ -85,7 +85,7 @@ This project was built with AI assistance. The scripted preview was written for 
 
 **墨迹与心意**是一个免费、开源、纯静态的互动小说。你扮演伊丽莎白·班纳特，用自己的话行动或说话；模型以接近奥斯汀的节制口吻叙述，并扮演其余的人。故事依据简·奥斯汀 1813 年的英文小说《傲慢与偏见》。续写不是原著，也不是任何现代译本。应用的名字不是小说的名字。
 
-**[在线演示](https://master-626.github.io/ink-and-inclination/)**
+**[在线演示](https://master-626.github.io/ink-and-inclination/)** · **[仓库](https://github.com/Master-626/ink-and-inclination)**
 
 不填写密钥也可以先玩三段写好的开场。现场续写需要你自己的 AI 密钥，提供方可能按用量收费。本应用没有账号，也没有自己的服务器。
 
