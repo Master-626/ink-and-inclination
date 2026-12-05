@@ -2,6 +2,8 @@
   color-scheme: light;
   --bg: #f6f1e7;
   --surface: #fffdf8;
+  --veil: rgba(246, 241, 231, 0.58);
+  --panel: rgba(255, 253, 248, 0.94);
   --ink: #282d2a;
   --muted: #625f57;
   --action: #345448;
@@ -20,6 +22,8 @@
   color-scheme: dark;
   --bg: #1e2522;
   --surface: #26312b;
+  --veil: rgba(30, 37, 34, 0.62);
+  --panel: rgba(38, 49, 43, 0.94);
   --ink: #ede6d9;
   --muted: #c9c0b0;
   --action: #d7c4a3;
@@ -134,12 +138,48 @@ legend { font-size: 13px; color: var(--muted); padding: 0; }
   padding: 28px 0 64px;
 }
 
+.title-screen, .play-shell, .ending-main {
+  background-color: var(--bg);
+  background-image: linear-gradient(var(--veil), var(--veil)), var(--scene-art, none);
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+}
+
 .frame {
-  background: var(--surface);
+  background: var(--panel);
   border: 1px solid var(--brass);
   box-shadow: var(--shadow);
   padding: 28px 28px 22px;
   position: relative;
+}
+
+.ornament {
+  border: 22px solid transparent;
+  border-image-slice: 148;
+  border-image-width: 22px;
+  border-image-repeat: stretch;
+  background-clip: padding-box;
+  padding: 34px 32px 28px;
+}
+
+.dialogue-row { display: flex; gap: 16px; align-items: flex-start; }
+.dialogue-portrait { flex: 0 0 auto; margin: 0.35rem 0 0; }
+.dialogue-portrait img {
+  width: 112px;
+  height: 168px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 10px;
+  box-shadow: var(--shadow);
+  background: var(--surface);
+}
+.portrait img {
+  width: 48px;
+  height: 72px;
+  object-fit: cover;
+  object-position: center top;
+  border-radius: 8px;
 }
 
 .frame::before {
@@ -229,6 +269,7 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 .rail, .journal-desk, .reader {
   min-height: 0;
 }
+.rail, .journal-desk { background: color-mix(in srgb, var(--panel) 88%, transparent); }
 
 .rail {
   overflow: auto;
@@ -253,7 +294,11 @@ h1, h2, h3 { font-family: var(--serif); font-weight: 500; }
 
 .rail small { display: block; }
 
-.reader { display: flex; flex-direction: column; }
+.reader {
+  display: flex;
+  flex-direction: column;
+  background: var(--panel);
+}
 
 .reader-scroll {
   overflow: auto;
@@ -409,6 +454,11 @@ input[type="text"], input[type="password"], input[type="url"], select {
 @media (min-width: 800px) {
   .overlay { place-items: center; }
   .dialog { border-radius: 18px; }
+}
+
+@media (max-width: 480px) {
+  .dialogue-portrait { display: none; }
+  .ornament { border-image-width: 14px; padding: 22px 16px 16px; }
 }
 
 @media (max-width: 1023px) {

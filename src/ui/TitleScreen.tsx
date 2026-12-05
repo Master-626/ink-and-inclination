@@ -1,9 +1,9 @@
 import { PROLOGUE } from "../story/chapters";
-import { FRAME_SLOTS } from "../story/art";
+import { artUrl, NAMED_SCENES } from "../story/art";
 import { isCjk, pick } from "../locale";
 import { t } from "../i18n";
 import type { UiSettings } from "../storage/settings";
-import { ArtSlotView } from "./ArtSlot";
+import { ornamentStyle } from "./ArtSlot";
 import { LanguagePicker } from "./LanguagePicker";
 
 export function TitleScreen(props: {
@@ -17,7 +17,11 @@ export function TitleScreen(props: {
   const prologue = pick(PROLOGUE, props.settings.storyLang);
   const prose = isCjk(props.settings.storyLang) ? "prose zh" : "prose dropcap";
   return (
-    <div data-testid="title-screen">
+    <div
+      data-testid="title-screen"
+      className="title-screen"
+      style={{ ["--scene-art" as string]: `url("${artUrl(NAMED_SCENES.title)}")` }}
+    >
       <a className="skip" href="#sample">{t(lang, "skip")}</a>
       <header className="topbar">
         <span className="brand-mark">Ink & Inclination</span>
@@ -29,7 +33,7 @@ export function TitleScreen(props: {
         </div>
       </header>
       <main className="title-main">
-        <article className="frame">
+        <article className="frame ornament" style={ornamentStyle()}>
           <p className="eyebrow">{t(lang, "eyebrow")}</p>
           <h1>
             <span className="zh-title">墨迹与心意</span>
@@ -46,13 +50,12 @@ export function TitleScreen(props: {
             </button>
           </div>
           <p className="hint">{t(lang, "demoNote")}</p>
-          <ArtSlotView slot={FRAME_SLOTS.title} alt="" className="art-frame" />
           <div className="lang-row">
             <LanguagePicker label={t(lang, "interfaceLabel")} value={lang} testId="ui-lang" onChange={(uiLang) => props.onSettings({ uiLang })} />
             <LanguagePicker label={t(lang, "storyLabel")} value={props.settings.storyLang} testId="story-lang" onChange={(storyLang) => props.onSettings({ storyLang })} />
           </div>
         </article>
-        <article className="sample frame" id="sample" data-testid="sample-opening">
+        <article className="sample frame ornament" id="sample" data-testid="sample-opening" style={ornamentStyle()}>
           <p className="kicker">{t(lang, "sampleKicker")}</p>
           <div className={prose}>
             {prologue.split(/\n\n/).map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}

@@ -5,6 +5,7 @@ export function LanguagePicker(props: {
   label: string;
   value: Locale;
   testId: string;
+  compact?: boolean;
   onChange: (locale: Locale) => void;
 }) {
   const [open, setOpen] = useState(false);
@@ -29,7 +30,7 @@ export function LanguagePicker(props: {
 
   return (
     <div className="lang-picker" ref={root}>
-      <span className="lang-picker-label" id={`${listId}-label`}>{props.label}</span>
+      <span className={props.compact ? "sr-only" : "lang-picker-label"} id={`${listId}-label`}>{props.label}</span>
       <button
         type="button"
         className="ghost"

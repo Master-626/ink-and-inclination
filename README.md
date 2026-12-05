@@ -79,7 +79,7 @@ GitHub Actions (`.github/workflows/ci.yml`) runs the typecheck, ESLint, tests, a
 
 [MIT](LICENSE). The license covers this application's code, original prompts, and original interface writing. It is not a claim over Austen's 1813 novel. See [SOURCES.md](SOURCES.md).
 
-This project was built with AI assistance. The scripted preview was written for the app. Live turns are produced by whatever model you connect.
+This project was built with AI assistance. The scripted preview was written for the app. Live turns are produced by whatever model you connect. The illustrations are original AI-generated paintings in a watercolor Regency style, not stills from any film or television adaptation.
 
 ## 中文
 

@@ -2,6 +2,8 @@ import { useRef } from "react";
 import { downloadCanvas, paintEndingCard } from "../export/card";
 import { ENDING_SUMMARIES, ENDING_TITLES, evidenceLines, familyOutcomes } from "../engine/endings";
 import { pick } from "../locale";
+import { artUrl, NAMED_SCENES } from "../story/art";
+import { ornamentStyle } from "./ArtSlot";
 import { t } from "../i18n";
 import type { UiSettings } from "../storage/settings";
 import type { GameState } from "../engine/types";
@@ -23,7 +25,12 @@ export function EndingView(props: {
   const family = familyOutcomes(props.state, story);
 
   return (
-    <main className="ending-main" data-testid="ending-screen">
+    <main
+      className="ending-main"
+      data-testid="ending-screen"
+      style={{ ["--scene-art" as string]: `url("${artUrl(NAMED_SCENES.ending)}")` }}
+    >
+      <article className="frame ornament ending-card" style={ornamentStyle()}>
       <p className="eyebrow">{t(lang, "endingEyebrow")}</p>
       <h1 className="en-title">{title}</h1>
       <p className="prose">{summary}</p>
@@ -48,6 +55,7 @@ export function EndingView(props: {
         <button type="button" className="ghost" onClick={props.onAgain}>{t(lang, "playAgain")}</button>
       </div>
       <canvas ref={canvas} hidden />
+      </article>
     </main>
   );
 }

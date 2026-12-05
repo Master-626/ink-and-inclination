@@ -1,14 +1,14 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { buildWorkingContext, responseStillCurrent } from "../engine/context";
 import { extractJsonObject, extractStreamingNarration, parseModelOutput } from "../engine/parse";
 import { commitMemory, summaryWindow, validateMemory } from "../engine/memory";
 import { applyTurn } from "../engine/reducer";
 import { retargetBranch } from "../engine/initial";
 import { CHAPTER_BY_ID, LOCATIONS, PROLOGUE } from "../story/chapters";
-import { SCENE_SLOTS } from "../story/art";
+import { artUrl, portraitForTurn, sceneForState } from "../story/art";
 import { OPENING_SUGGESTIONS, demoResponse } from "../story/demo";
 import { isCjk, pick, type Locale } from "../locale";
-import { ArtSlotView } from "./ArtSlot";
+import { ArtSlotView, ornamentStyle } from "./ArtSlot";
 import { LanguagePicker } from "./LanguagePicker";
 import { MEMORY_SYSTEM_PROMPT, STORY_SYSTEM_PROMPT, buildMemoryPrompt, buildTurnPrompt } from "../story/prompts";
 import { t } from "../i18n";
@@ -208,9 +208,20 @@ export function PlayView(props: {
 
   const liveNarration = extractStreamingNarration(streaming);
   const showPrologue = state.history.every((turn) => turn.chapter_id !== "ch01") || state.history.length === 0 || state.history[0]?.chapter_id === "ch01";
+  const scene = useMemo(() => sceneForState(state), [state]);
+  const sceneUrl = artUrl(scene);
+  useEffect(() => {
+    if (!sceneUrl) return;
+    const image = new Image();
+    image.src = sceneUrl;
+  }, [sceneUrl]);
 
   return (
-    <div className="play-shell" data-testid="play-screen">
+    <div
+      className="play-shell"
+      data-testid="play-screen"
+      style={{ ["--scene-art" as string]: sceneUrl ? `url("${sceneUrl}")` : "none" }}
+    >
       <header className="topbar">
         <div>
           <p className="eyebrow">{state.mode === "preview" ? t(lang, "previewWord") : t(lang, "live")} · {t(lang, "chapter")} {chapter?.number ?? ""}</p>
@@ -218,8 +229,8 @@ export function PlayView(props: {
           <p className="hint" style={{ margin: 0 }}>{place}</p>
         </div>
         <div className="top-actions">
-          <LanguagePicker label={t(lang, "interfaceLabel")} value={lang} testId="play-ui-lang" onChange={props.onUiLanguage} />
-          <LanguagePicker label={t(lang, "storyLabel")} value={storyLang} testId="play-story-lang" onChange={props.onStoryLanguage} />
+          <LanguagePicker compact label={t(lang, "interfaceLabel")} value={lang} testId="play-ui-lang" onChange={props.onUiLanguage} />
+          <LanguagePicker compact label={t(lang, "storyLabel")} value={storyLang} testId="play-story-lang" onChange={props.onStoryLanguage} />
           <button type="button" className="ghost" onClick={undo}>{t(lang, "undo")}</button>
           <button type="button" className="ghost" onClick={props.onToggleJournal}>{t(lang, "journal")}</button>
           <button type="button" className="ghost" onClick={props.onOpenSaves}>{t(lang, "saves")}</button>
@@ -237,11 +248,10 @@ export function PlayView(props: {
             ))}
           </ol>
         </nav>
-        <section className="reader">
+        <section className="reader ornament" style={ornamentStyle()}>
           <div className="reader-scroll" ref={scroller}>
             {state.mode === "preview" ? <p className="banner">{t(lang, "previewBanner")}</p> : null}
             {chapter ? <p className="hint">{t(lang, "concern")}: {pick(chapter.concern, storyLang)}</p> : null}
-            <ArtSlotView slot={SCENE_SLOTS[state.location_id] ?? SCENE_SLOTS.longbourn} alt={place} className="scene-art" />
             {showPrologue ? (
               <article className={isCjk(storyLang) ? "prose zh" : "prose dropcap"} data-testid="prologue">
                 {pick(PROLOGUE, storyLang).split(/\n\n/).map((paragraph) => <p key={paragraph.slice(0, 20)}>{paragraph}</p>)}
@@ -256,8 +266,18 @@ export function PlayView(props: {
                   {heading && chapterTitle ? <h2>{pick(chapterTitle.title, storyLang)}</h2> : null}
                   {index > 0 ? <p className="fleuron" aria-hidden="true">❦</p> : null}
                   <p className="action"><span className="you">{t(lang, "you")}</span>{turn.player_action}</p>
-                  <div className={prose} data-testid="turn-narration">
-                    {turn.narration.split(/\n\n+/).map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}
+                  <div className="dialogue-row">
+                    {index === state.history.length - 1 ? (
+                      <ArtSlotView
+                        slot={portraitForTurn(`${turn.player_action}\n${turn.narration}`, state.present)}
+                        alt=""
+                        className="dialogue-portrait"
+                        loading="eager"
+                      />
+                    ) : null}
+                    <div className={prose} data-testid="turn-narration">
+                      {turn.narration.split(/\n\n+/).map((paragraph) => <p key={paragraph.slice(0, 24)}>{paragraph}</p>)}
+                    </div>
                   </div>
                 </article>
               );

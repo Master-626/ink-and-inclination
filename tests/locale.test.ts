@@ -6,8 +6,7 @@ import { ACTOR_NAMES } from "../src/story/characters";
 import { OPENING_SUGGESTIONS } from "../src/story/demo";
 import { ENDING_SUMMARIES, ENDING_TITLES } from "../src/engine/endings";
 import { ENDING_IDS } from "../src/engine/types";
-import { FRAME_SLOTS, PORTRAIT_SLOTS, SCENE_SLOTS } from "../src/story/art";
-import { CHARACTER_IDS } from "../src/engine/types";
+import { FRAME_SLOTS, LOCATION_SCENE, NAMED_SCENES, PORTRAIT_SLOTS, SCENE_SLOTS, portraitForTurn, sceneForState } from "../src/story/art";
 import { createGame } from "../src/engine/initial";
 import { demoResponse } from "../src/story/demo";
 import { applyTurn } from "../src/engine/reducer";
@@ -64,11 +63,26 @@ describe("locale completeness", () => {
     if (result.ok) expect(result.state.history[0].narration).toMatch(/ジェーン|エリザベス|ビングリー/);
   });
 
-  it("reserves art slots for every location, portrait, and frame without requiring files", () => {
-    for (const id of Object.keys(LOCATIONS)) expect(SCENE_SLOTS[id].kind).toBe("scene");
-    for (const id of CHARACTER_IDS) expect(PORTRAIT_SLOTS[id].src).toBeNull();
-    expect(FRAME_SLOTS.title.kind).toBe("frame");
-    expect(FRAME_SLOTS.chapter.src).toBeNull();
-    expect(FRAME_SLOTS.ornament.src).toBeNull();
+  it("maps painted scenes and leaves unpainted characters without a portrait", () => {
+    for (const id of Object.keys(LOCATIONS)) {
+      expect(SCENE_SLOTS[id].kind).toBe("scene");
+      expect(SCENE_SLOTS[id].src).toMatch(/\.webp$/);
+    }
+    expect(SCENE_SLOTS.meryton_assembly.src).toBe(NAMED_SCENES.meryton_ball.src);
+    expect(SCENE_SLOTS.lambton.src).toBe(NAMED_SCENES.pemberley.src);
+    expect(PORTRAIT_SLOTS.darcy.src).toMatch(/darcy\.webp/);
+    expect(PORTRAIT_SLOTS.collins.src).toMatch(/mr_collins\.webp/);
+    expect(PORTRAIT_SLOTS.charlotte.src).toBeNull();
+    expect(PORTRAIT_SLOTS.georgiana.src).toBeNull();
+    expect(FRAME_SLOTS.ornament.src).toMatch(/frame_ornament\.webp/);
+    const home = createGame("en", "live");
+    expect(sceneForState(home).id).toBe("scene-longbourn");
+    const letter = createGame("en", "live");
+    letter.chapter_id = "ch06";
+    letter.facts.darcy_explanation = "received";
+    expect(sceneForState(letter).id).toBe("scene-letter");
+    expect(portraitForTurn("Mr Darcy stood by the wall.", ["elizabeth", "darcy"])?.id).toBe("portrait-darcy");
+    expect(portraitForTurn("The room was quiet.", ["elizabeth", "charlotte"])?.id).toBe("portrait-elizabeth");
+    expect(LOCATION_SCENE.netherfield).toBe("netherfield");
   });
 });
