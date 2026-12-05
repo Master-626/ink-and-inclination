@@ -1,0 +1,136 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "StoryTurn",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "base_revision", "narration", "suggestions", "state_update"],
+  "properties": {
+    "schema_version": { "type": "integer", "enum": [1] },
+    "base_revision": { "type": "integer", "minimum": 0 },
+    "narration": { "type": "string", "minLength": 1, "maxLength": 8000 },
+    "suggestions": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "type": "string", "maxLength": 200 }
+    },
+    "state_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "transition_id",
+        "new_events",
+        "relationship_deltas",
+        "fact_updates",
+        "knowledge_additions",
+        "thread_updates",
+        "beat_updates",
+        "ending_id"
+      ],
+      "properties": {
+        "transition_id": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "new_events": { "type": "array", "maxItems": 8, "items": { "$ref": "#/definitions/event" } },
+        "relationship_deltas": {
+          "type": "array",
+          "maxItems": 12,
+          "items": { "$ref": "#/definitions/relationship_delta" }
+        },
+        "fact_updates": { "type": "array", "maxItems": 12, "items": { "$ref": "#/definitions/fact_update" } },
+        "knowledge_additions": {
+          "type": "array",
+          "maxItems": 8,
+          "items": { "$ref": "#/definitions/knowledge_addition" }
+        },
+        "thread_updates": { "type": "array", "maxItems": 6, "items": { "$ref": "#/definitions/thread_update" } },
+        "beat_updates": { "type": "array", "maxItems": 6, "items": { "$ref": "#/definitions/beat_update" } },
+        "ending_id": {
+          "type": ["string", "null"],
+          "enum": [
+            null,
+            "earned_understanding",
+            "prudent_match",
+            "uncertain_promises",
+            "own_course",
+            "open_courtship"
+          ]
+        }
+      }
+    }
+  },
+  "definitions": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "text", "actor", "known_to", "source_ids", "player_quote"],
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "kind": {
+          "type": "string",
+          "enum": ["observed", "claim", "player_choice", "npc_choice", "promise", "disclosure"]
+        },
+        "text": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "actor": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "known_to": { "type": "array", "maxItems": 16, "items": { "type": "string" } },
+        "source_ids": { "type": "array", "maxItems": 8, "items": { "type": "string" } },
+        "player_quote": { "type": "string", "maxLength": 400 }
+      }
+    },
+    "relationship_delta": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["character", "metric", "delta", "evidence_id"],
+      "properties": {
+        "character": { "type": "string" },
+        "metric": { "type": "string", "enum": ["rapport", "trust"] },
+        "delta": { "type": "integer", "minimum": -5, "maximum": 5 },
+        "evidence_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "fact_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["key", "value", "evidence_id"],
+      "properties": {
+        "key": { "type": "string" },
+        "value": { "type": "string" },
+        "evidence_id": { "type": "string", "minLength": 1 }
+      }
+    },
+    "knowledge_addition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["fact_id", "characters", "evidence_id"],
+      "properties": {
+        "fact_id": { "type": "string" },
+        "characters": { "type": "array", "items": { "type": "string" } },
+        "evidence_id": { "type": "string" }
+      }
+    },
+    "thread_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "status", "text", "known_to", "due_beat", "evidence_id"],
+      "properties": {
+        "id": { "type": "string" },
+        "status": { "type": "string", "enum": ["open", "resolved", "cancelled"] },
+        "text": { "type": "string", "maxLength": 400 },
+        "known_to": { "type": "array", "items": { "type": "string" } },
+        "due_beat": { "type": ["string", "null"] },
+        "evidence_id": { "type": "string" }
+      }
+    },
+    "beat_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["beat_id", "outcome", "reason", "evidence_id"],
+      "properties": {
+        "beat_id": { "type": "string" },
+        "outcome": {
+          "type": "string",
+          "enum": ["fulfilled", "transformed", "averted", "declined", "missed", "not_applicable"]
+        },
+        "reason": { "type": "string", "maxLength": 400 },
+        "evidence_id": { "type": "string" }
+      }
+    }
+  }
+}
