@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Ink and Inclination">
+  <rect width="64" height="64" rx="10" fill="#345448"/>
+  <path d="M32 10c7 11 15 18 15 29a15 15 0 1 1-30 0c0-11 8-18 15-29z" fill="#F6F1E7"/>
+  <circle cx="32" cy="41" r="4" fill="#A78348"/>
+</svg>
