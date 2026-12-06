@@ -11,6 +11,7 @@ export function TitleScreen(props: {
   onSettings: (patch: Partial<UiSettings>) => void;
   onPreview: () => void;
   onBegin: () => void;
+  onContinue: (() => void) | null;
   onOpenSettings: () => void;
 }) {
   const lang = props.settings.uiLang;
@@ -42,7 +43,12 @@ export function TitleScreen(props: {
           <p className="pitch">{t(lang, "pitch")}</p>
           <p className="free-note">{t(lang, "freeNote")}</p>
           <div className="cta">
-            <button type="button" className="primary" data-testid="preview" onClick={props.onPreview}>
+            {props.onContinue ? (
+              <button type="button" className="primary" data-testid="continue" onClick={props.onContinue}>
+                {t(lang, "continueStory")}
+              </button>
+            ) : null}
+            <button type="button" className={props.onContinue ? "secondary" : "primary"} data-testid="preview" onClick={props.onPreview}>
               {t(lang, "tryPreview")}
             </button>
             <button type="button" className="secondary" data-testid="begin" onClick={props.onBegin}>
