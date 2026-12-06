@@ -1,5 +1,5 @@
 import { detectLocale, normalizeLocale, type Locale } from "../locale";
-import { PRESETS, type PresetId } from "../providers/request";
+import { migrateModel, PRESETS, type PresetId } from "../providers/request";
 import { SECRET_KEY, SETTINGS_KEY } from "./saves";
 
 export type UiLang = Locale;
@@ -47,7 +47,7 @@ export function loadSettings(language?: string): UiSettings {
     return {
       preset,
       endpoint: typeof parsed.endpoint === "string" && parsed.endpoint ? parsed.endpoint : PRESETS[preset].endpoint,
-      model: typeof parsed.model === "string" ? parsed.model : PRESETS[preset].model,
+      model: typeof parsed.model === "string" ? migrateModel(preset, parsed.model) : PRESETS[preset].model,
       uiLang: normalizeLocale(parsed.uiLang) ?? detected,
       storyLang: normalizeLocale(parsed.storyLang) ?? detected,
       theme: parsed.theme === "night" ? "night" : "day",
