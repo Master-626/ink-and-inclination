@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createGame } from "../src/engine/initial";
 import { storyToMarkdown } from "../src/export/story";
-import { buildChatRequest, buildGeminiRequest, classifyFailure } from "../src/providers/request";
+import { buildChatRequest, buildGeminiRequest, classifyFailure, migrateModel, PRESETS } from "../src/providers/request";
 import { parseImport, secretMatches, stripSecrets } from "../src/storage/saves";
 
 describe("saves", () => {
@@ -57,7 +57,7 @@ describe("provider requests", () => {
     expect(request.url).toBe("https://api.openai.com/v1/chat/completions");
 
     const gemini = buildGeminiRequest(
-      { ...settings, preset: "gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-2.5-flash" },
+      { ...settings, preset: "gemini", endpoint: "https://generativelanguage.googleapis.com/v1beta", model: "gemini-3.5-flash-lite" },
       [{ role: "system", content: "Be brief" }, { role: "user", content: "Hello" }],
       { stream: true, maxTokens: 32, jsonMode: true },
     );
@@ -71,5 +71,20 @@ describe("provider requests", () => {
     expect(classifyFailure({ aborted: false, network: true, status: null, empty: false })).toBe("network");
     expect(classifyFailure({ aborted: true, network: false, status: null, empty: false })).toBe("abort");
     expect(classifyFailure({ aborted: false, network: false, status: 401, empty: false })).toBe("unauthorized");
+  });
+});
+
+describe("model defaults", () => {
+  it("uses current model ids for the built-in presets", () => {
+    expect(PRESETS.deepseek.model).toBe("deepseek-flash");
+    expect(PRESETS.gemini.model).toBe("gemini-3.5-flash-lite");
+  });
+
+  it("moves saved retired defaults to their replacements and leaves custom models alone", () => {
+    expect(migrateModel("deepseek", "deepseek-chat")).toBe("deepseek-flash");
+    expect(migrateModel("gemini", "gemini-2.5-flash")).toBe("gemini-3.5-flash-lite");
+    expect(migrateModel("gemini", "gemini-3.6-flash")).toBe("gemini-3.6-flash");
+    expect(migrateModel("openrouter", "deepseek-chat")).toBe("deepseek-chat");
+    expect(migrateModel("custom", "")).toBe("");
   });
 });

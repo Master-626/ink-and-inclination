@@ -20,7 +20,7 @@ export const PRESETS: Record<PresetId, PresetDefaults> = {
   deepseek: {
     id: "deepseek",
     endpoint: "https://api.deepseek.com",
-    model: "deepseek-chat",
+    model: "deepseek-flash",
     kind: "openai",
     keyUrl: "https://platform.deepseek.com/api_keys",
   },
@@ -34,7 +34,7 @@ export const PRESETS: Record<PresetId, PresetDefaults> = {
   gemini: {
     id: "gemini",
     endpoint: "https://generativelanguage.googleapis.com/v1beta",
-    model: "gemini-2.5-flash",
+    model: "gemini-3.5-flash-lite",
     kind: "gemini",
     keyUrl: "https://aistudio.google.com/apikey",
   },
@@ -46,6 +46,17 @@ export const PRESETS: Record<PresetId, PresetDefaults> = {
     keyUrl: "",
   },
 };
+
+/** Old built-in defaults that the providers have retired, mapped to their replacements. */
+export const RETIRED_DEFAULT_MODELS: Partial<Record<PresetId, Record<string, string>>> = {
+  deepseek: { "deepseek-chat": "deepseek-flash", "deepseek-reasoner": "deepseek-flash" },
+  gemini: { "gemini-2.5-flash": "gemini-3.5-flash-lite" },
+};
+
+/** Swap a saved retired default for its replacement; custom model names pass through untouched. */
+export function migrateModel(preset: PresetId, model: string): string {
+  return RETIRED_DEFAULT_MODELS[preset]?.[model.trim()] ?? model;
+}
 
 export interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -113,7 +124,7 @@ export function buildGeminiRequest(
       role: message.role === "assistant" ? "model" : "user",
       parts: [{ text: message.content }],
     }));
-  const model = encodeURIComponent(settings.model || "gemini-2.5-flash");
+  const model = encodeURIComponent(settings.model || PRESETS.gemini.model);
   const base = settings.endpoint.replace(/\/+$/, "");
   const method = options.stream ? "streamGenerateContent" : "generateContent";
   const url = `${base}/models/${model}:${method}${options.stream ? "?alt=sse" : ""}`;
