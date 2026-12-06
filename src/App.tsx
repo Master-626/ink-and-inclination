@@ -3,13 +3,13 @@ import { createGame } from "./engine/initial";
 import { CHAPTER_BY_ID } from "./story/chapters";
 import { t } from "./i18n";
 import { APP_TITLES } from "./locale";
-import { deleteLocalData, emptyLibrary, loadLibrary, makeSave, normalizeLoadedState, writeLibrary, type Library, type SaveFile } from "./storage/saves";
+import { deleteLocalData, emptyLibrary, loadLibrary, makeSave, writeLibrary, type Library, type SaveFile } from "./storage/saves";
 import { defaultSettings, loadSettings, readSecret, saveSettings, type UiSettings } from "./storage/settings";
 import { EndingView } from "./ui/EndingView";
 import { PlayView } from "./ui/PlayView";
 import { SavesDialog } from "./ui/SavesDialog";
 import { SettingsDialog } from "./ui/SettingsDialog";
-import type { Session } from "./ui/session";
+import { routeForState, sessionFromSave, type Session } from "./ui/session";
 import { TitleScreen } from "./ui/TitleScreen";
 
 type Route = "title" | "play" | "preview" | "ending";
@@ -53,7 +53,11 @@ export function App() {
     if (session) return;
     if (route !== "play" && route !== "preview" && route !== "ending") return;
     if (library.autosave) {
-      setSession({ state: normalizeLoadedState(library.autosave.state), undo: library.autosave.undo });
+      const restored = sessionFromSave(library.autosave);
+      const restoredRoute = routeForState(restored.state);
+      setSession(restored);
+      setRoute(restoredRoute);
+      window.history.replaceState(window.history.state, "", `#/${restoredRoute}`);
       return;
     }
     if (window.location.hash !== "#/" && window.location.hash !== "") window.location.hash = "#/";
@@ -103,10 +107,11 @@ export function App() {
   }
 
   function loadSave(save: SaveFile) {
-    const next = { state: save.state, undo: save.undo ?? [] };
+    const next = sessionFromSave(save);
     setSession(next);
+    remember(next, null);
     setSavesOpen(false);
-    go(save.state.ending_id ? "ending" : save.state.mode === "preview" ? "preview" : "play");
+    go(routeForState(next.state));
   }
 
   return (
@@ -118,11 +123,13 @@ export function App() {
           onSettings={(patch) => setSettings({ ...settings, ...patch })}
           onPreview={() => start("preview")}
           onBegin={begin}
+          onContinue={library.autosave ? () => loadSave(library.autosave as SaveFile) : null}
           onOpenSettings={() => setSettingsOpen(true)}
         />
       ) : null}
       {session && (route === "play" || route === "preview") ? (
         <PlayView
+          key={session.state.branch_id}
           session={session}
           settings={settings}
           apiKey={apiKey}
