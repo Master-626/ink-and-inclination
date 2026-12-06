@@ -56,6 +56,12 @@ export function PlayView(props: {
       ? [...OPENING_SUGGESTIONS[state.story_language]]
       : [];
 
+  useEffect(() => () => {
+    // Loading/undoing a save remounts this view with a fresh branch.
+    tokenRef.current += 1;
+    abortRef.current?.abort();
+  }, []);
+
   useEffect(() => {
     const node = scroller.current;
     if (!node) return;
