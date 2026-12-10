@@ -39,6 +39,7 @@ export function createGame(storyLanguage: StoryLanguage, mode: PlayMode): GameSt
 
   return {
     schema_version: 1,
+    story_id: "pride-and-prejudice",
     revision: 0,
     turn: 0,
     branch_id: newBranchId(),
