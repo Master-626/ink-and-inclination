@@ -1,0 +1,98 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "PackTurn",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "base_revision", "narration", "suggestions", "state_update"],
+  "properties": {
+    "schema_version": { "type": "integer", "enum": [1] },
+    "base_revision": { "type": "integer", "minimum": 0 },
+    "narration": { "type": "string", "minLength": 1, "maxLength": 8000 },
+    "suggestions": {
+      "type": "array",
+      "maxItems": 3,
+      "items": { "type": "string", "maxLength": 200 }
+    },
+    "state_update": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "scene_summary",
+        "location",
+        "present",
+        "relationship_deltas",
+        "new_facts",
+        "thread_updates",
+        "beat_updates",
+        "ending"
+      ],
+      "properties": {
+        "scene_summary": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "location": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "present": {
+          "type": "array",
+          "maxItems": 16,
+          "items": { "type": "string", "minLength": 1, "maxLength": 60 }
+        },
+        "relationship_deltas": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["character", "metric", "delta", "reason"],
+            "properties": {
+              "character": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "metric": { "type": "string", "enum": ["rapport", "trust"] },
+              "delta": { "type": "integer", "minimum": -5, "maximum": 5 },
+              "reason": { "type": "string", "minLength": 1, "maxLength": 200 }
+            }
+          }
+        },
+        "new_facts": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "type": "string", "minLength": 1, "maxLength": 300 }
+        },
+        "thread_updates": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["id", "status", "text"],
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "status": { "type": "string", "enum": ["open", "resolved", "cancelled"] },
+              "text": { "type": "string", "minLength": 1, "maxLength": 300 }
+            }
+          }
+        },
+        "beat_updates": {
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["beat_id", "status", "note"],
+            "properties": {
+              "beat_id": { "type": "string", "minLength": 1, "maxLength": 60 },
+              "status": { "type": "string", "enum": ["reached", "altered", "skipped"] },
+              "note": { "type": "string", "maxLength": 300 }
+            }
+          }
+        },
+        "ending": {
+          "type": ["object", "null"],
+          "additionalProperties": false,
+          "required": ["id", "title", "summary"],
+          "properties": {
+            "id": { "type": "string", "minLength": 1, "maxLength": 60 },
+            "title": { "type": "string", "minLength": 1, "maxLength": 140 },
+            "summary": { "type": "string", "minLength": 1, "maxLength": 1000 }
+          }
+        }
+      }
+    }
+  }
+}

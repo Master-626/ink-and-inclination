@@ -29,6 +29,7 @@ export function PlayView(props: {
   onToggleJournal: () => void;
   onCloseJournal: () => void;
   onEnding: () => void;
+  onBackToLibrary?: () => void;
   onNotice: (text: string) => void;
   onUiLanguage: (language: Locale) => void;
   onStoryLanguage: (language: Locale) => void;
@@ -237,6 +238,9 @@ export function PlayView(props: {
         <div className="top-actions">
           <LanguagePicker compact label={t(lang, "interfaceLabel")} value={lang} testId="play-ui-lang" onChange={props.onUiLanguage} />
           <LanguagePicker compact label={t(lang, "storyLabel")} value={storyLang} testId="play-story-lang" onChange={props.onStoryLanguage} />
+          {props.onBackToLibrary ? (
+            <button type="button" className="ghost" onClick={props.onBackToLibrary}>{t(lang, "backToLibrary")}</button>
+          ) : null}
           <button type="button" className="ghost" onClick={undo}>{t(lang, "undo")}</button>
           <button type="button" className="ghost" onClick={props.onToggleJournal}>{t(lang, "journal")}</button>
           <button type="button" className="ghost" onClick={props.onOpenSaves}>{t(lang, "saves")}</button>
