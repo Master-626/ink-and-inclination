@@ -205,6 +205,7 @@ export type PlayMode = "preview" | "live";
 
 export interface GameState {
   schema_version: 1;
+  story_id?: string;
   revision: number;
   turn: number;
   branch_id: string;

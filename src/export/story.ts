@@ -3,6 +3,8 @@ import { CHARACTER_NAMES } from "../story/characters";
 import type { GameState } from "../engine/types";
 import { ENDING_TITLES, evidenceLines, familyOutcomes } from "../engine/endings";
 import { APP_TITLES, L, pick } from "../locale";
+import type { PackGameState, StoryPack } from "../stories/types";
+import { isPackState, type AnyGameState } from "../storage/saves";
 
 function chapterTitle(state: GameState, chapterId: string): string {
   const chapter = CHAPTER_BY_ID[chapterId];
@@ -18,7 +20,33 @@ const EXPORT_NOTE = L(
   "Basado en la novela de 1813 de Jane Austen. La prosa siguiente es la continuación de esta partida, no el texto de Austen ni una traducción ya publicada.",
 );
 
-export function storyToMarkdown(state: GameState): string {
+const PACK_EXPORT_NOTE = L(
+  "Interactive playthrough generated during play. Not a copy of the source work.",
+  "本文件记录了一局互动小说的游玩过程，非原著正文。",
+  "本文件記錄了一局互動小說的遊玩過程，非原著正文。",
+  "プレイ中に生成されたインタラクティブ小説の記録です。原作本文の複製ではありません。",
+  "Partida interactiva generada durante el juego. No es una copia de la obra original.",
+);
+
+function packStoryToMarkdown(state: PackGameState, pack?: StoryPack | null): string {
+  const lang = state.story_language;
+  const title = pack ? pick(pack.title, lang) : (state.story_title || state.story_id);
+  const note = pack ? pick(pack.originNote, lang) : pick(PACK_EXPORT_NOTE, lang);
+  const lines: string[] = [`# ${title}`, "", note, ""];
+  if (pack) {
+    lines.push(pick(pack.opening, lang), "");
+  }
+  for (const turn of state.history) {
+    lines.push(`*${turn.location}*`, "", `> ${turn.player_action}`, "", turn.narration, "");
+  }
+  if (state.ending) {
+    lines.push(`## ${state.ending.title}`, "", state.ending.summary, "");
+  }
+  return lines.join("\n");
+}
+
+export function storyToMarkdown(state: AnyGameState, pack?: StoryPack | null): string {
+  if (isPackState(state)) return packStoryToMarkdown(state, pack);
   const lang = state.story_language;
   const lines: string[] = [`# ${APP_TITLES[lang]}`, "", pick(EXPORT_NOTE, lang), ""];
   let current = "";
@@ -45,8 +73,8 @@ export function storyToMarkdown(state: GameState): string {
   return lines.join("\n");
 }
 
-export function storyToText(state: GameState): string {
-  return storyToMarkdown(state)
+export function storyToText(state: AnyGameState, pack?: StoryPack | null): string {
+  return storyToMarkdown(state, pack)
     .replace(/^#+\s/gm, "")
     .replace(/^\*\s/gm, "")
     .replace(/^>\s/gm, "")
